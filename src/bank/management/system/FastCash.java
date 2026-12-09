@@ -79,7 +79,7 @@ public class FastCash extends JFrame implements ActionListener {
             String amount = ((JButton) ae.getSource()).getText().substring(3);
             Conn c = new Conn();
             try {
-                ResultSet rs = c.s.executeQuery("select * from bank where pin = '" + pinnumber + "' ");
+                PreparedStatement psQ = c.c.prepareStatement("select * from bank where pin = ?"); psQ.setString(1, pinnumber); ResultSet rs = psQ.executeQuery();
                 int balance = 0;
                 while (rs.next()) {
                     if (rs.getString("type").equals("Deposit")) {
@@ -97,8 +97,8 @@ public class FastCash extends JFrame implements ActionListener {
                 SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
                 String formattedDate = dateFormat.format(date);
 
-                String query = "insert into bank values ('" + pinnumber + "', '" + formattedDate + "', 'withdrawl', '" + amount + "')";
-                c.s.executeUpdate(query);
+                PreparedStatement ps = c.c.prepareStatement("insert into bank values (?, ?, ?, ?)");
+                ps.setString(1, pinnumber); ps.setString(2, formattedDate); ps.setString(3, "withdrawl"); ps.setString(4, amount); ps.executeUpdate();
                 JOptionPane.showMessageDialog(null, "Rs " + amount + " Debited Successfully");
 
                 setVisible(false);

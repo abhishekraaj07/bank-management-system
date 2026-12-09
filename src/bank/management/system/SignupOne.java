@@ -213,7 +213,7 @@ public class SignupOne extends JFrame implements ActionListener {
         String fname = fnameTextField.getText();    // Set Text
         //String dob = ((JTextField) dateChooser.getDateEditor().getUiComponent()).getText();
         java.util.Date selectedDate = dateChooser.getDate();
-        java.sql.Date dob = new java.sql.Date(selectedDate.getTime());
+        java.sql.Date dob = selectedDate == null ? null : new java.sql.Date(selectedDate.getTime());
 
         String gender = null;
         if (male.isSelected()) {
@@ -242,13 +242,14 @@ public class SignupOne extends JFrame implements ActionListener {
         
         // For Database Hit we just need to use the exception Handling 
         try {
-            if (name.equals("") || fname.equals("") || dob.equals("") || gender.equals("") || email.equals("") || marital.equals("") || address.equals("") || city.equals("") || state.equals("") || pin.equals("")) {
+            if (name == null || name.equals("") || fname == null || fname.equals("") || dob == null || gender == null || gender.equals("") || email == null || email.equals("") || marital == null || marital.equals("") || address == null || address.equals("") || city == null || city.equals("") || state == null || state.equals("") || pin == null || pin.equals("")) {
                 JOptionPane.showMessageDialog(null,"All fields are required!");
             }
             else {
-                Conn c = new Conn();                // We are trying to insert the data in MySql By using DDL or DML commands
-                String query = "insert into signup values ('"+formno+"', '"+name+"', '"+fname+"', '"+dob+"', '"+gender+"', '"+email+"', '"+marital+"', '"+address+"', '"+city+"', '"+pin+"', '"+state+"')";     
-                c.s.executeUpdate(query);
+                Conn c = new Conn();
+                java.sql.PreparedStatement ps = c.c.prepareStatement("insert into signup values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                ps.setString(1, formno); ps.setString(2, name); ps.setString(3, fname); ps.setString(4, String.valueOf(dob)); ps.setString(5, gender); ps.setString(6, email); ps.setString(7, marital); ps.setString(8, address); ps.setString(9, city); ps.setString(10, pin); ps.setString(11, state);
+                ps.executeUpdate();
                 
                 setVisible(false);
                 new SignupTwo(formno).setVisible(true);

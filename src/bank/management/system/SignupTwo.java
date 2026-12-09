@@ -239,9 +239,10 @@ public class SignupTwo extends JFrame implements ActionListener {
             }
             
             else {
-                Conn c = new Conn();                // We are trying to insert the data in MySql By using DDL or DML commands
-                String query = "insert into signuptwo values ('"+formno+"', '"+sreligion+"', '"+scategory+"', '"+sincome+"', '"+seducation+"', '"+soccupation+"', '"+span+"', '"+saadhar+"', '"+seniorcitizon+"', '"+existingaccount+"')";     
-                c.s.executeUpdate(query);
+                Conn c = new Conn();
+                java.sql.PreparedStatement ps = c.c.prepareStatement("insert into signuptwo values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                ps.setString(1, formno); ps.setString(2, sreligion); ps.setString(3, scategory); ps.setString(4, sincome); ps.setString(5, seducation); ps.setString(6, soccupation); ps.setString(7, span); ps.setString(8, saadhar); ps.setString(9, seniorcitizon); ps.setString(10, existingaccount);
+                ps.executeUpdate();
                 JOptionPane.showMessageDialog(null, "Details submitted successfully!");
 
                 // Navigate to SignupThree (uncomment once implemented)

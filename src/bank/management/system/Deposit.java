@@ -5,6 +5,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.sql.*;
 
 public class Deposit extends JFrame implements ActionListener {
 
@@ -62,8 +63,8 @@ public class Deposit extends JFrame implements ActionListener {
             } else {
                 try {
                     Conn conn = new Conn();
-                    String query = "insert into bank values ('" + pinnumber + "', '" + formattedDate + "', 'Deposit', '" + number + "')";
-                    conn.s.executeUpdate(query);
+                    PreparedStatement ps = conn.c.prepareStatement("insert into bank values (?, ?, ?, ?)");
+                    ps.setString(1, pinnumber); ps.setString(2, formattedDate); ps.setString(3, "Deposit"); ps.setString(4, number); ps.executeUpdate();
                     JOptionPane.showMessageDialog(null, "Rs " + number + " Deposited Successfully");
                     setVisible(false);
                     new Transactions(pinnumber).setVisible(true);

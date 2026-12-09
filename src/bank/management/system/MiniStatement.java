@@ -30,14 +30,14 @@ public class MiniStatement extends JFrame {
             Conn conn = new Conn();
 
             // Retrieve card number
-            ResultSet rs1 = conn.s.executeQuery("SELECT * FROM login WHERE pin = '" + pinnumber + "'");
+            PreparedStatement ps1 = conn.c.prepareStatement("SELECT * FROM login WHERE pin = ?"); ps1.setString(1, pinnumber); ResultSet rs1 = ps1.executeQuery();
             if (rs1.next()) {
                 card.setText("Card Number: " + rs1.getString("cardnumber").substring(0, 4) + "XXXXXXXX" + rs1.getString("cardnumber").substring(12));
             }
 
             // Retrieve transactions and calculate balance
             int bal = 0;
-            ResultSet rs2 = conn.s.executeQuery("SELECT * FROM bank WHERE pin = '" + pinnumber + "'");
+            PreparedStatement ps2 = conn.c.prepareStatement("SELECT * FROM bank WHERE pin = ?"); ps2.setString(1, pinnumber); ResultSet rs2 = ps2.executeQuery();
             StringBuilder transactions = new StringBuilder("<html>");
             while (rs2.next()) {
                 transactions.append(rs2.getString("date"))
@@ -69,6 +69,6 @@ public class MiniStatement extends JFrame {
     }
 
     public static void main(String[] args) {
-        new MiniStatement("1234"); // Pass a valid PIN for testing
+        new MiniStatement("");
     }
 }

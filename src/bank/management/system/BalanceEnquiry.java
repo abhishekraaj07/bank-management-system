@@ -29,7 +29,7 @@ public class BalanceEnquiry extends JFrame implements ActionListener{
         Conn c = new Conn();
         int balance = 0; 
             try {
-                ResultSet rs = c.s.executeQuery("select * from bank where pin = '"+pinnumber+"' ");
+                PreparedStatement ps = c.c.prepareStatement("select * from bank where pin = ?"); ps.setString(1, pinnumber); ResultSet rs = ps.executeQuery();
                 
                 while(rs.next()) {
                     if (rs.getString("type").equals("Deposit")){

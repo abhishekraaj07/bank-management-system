@@ -3,6 +3,7 @@ package bank.management.system;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.sql.*;
 
 public class PinChange extends JFrame implements ActionListener {
     
@@ -93,13 +94,10 @@ public class PinChange extends JFrame implements ActionListener {
                 }
                 
                 Conn conn = new Conn();
-                String query1 = "update bank set pin = '"+rpin+"' where pin='"+pinnumber+"'";
-                String query2 = "update login set pin = '"+rpin+"' where pin='"+pinnumber+"'";
-                String query3 = "update signupthree set pin = '"+rpin+"' where pin='"+pinnumber+"'";
-                
-                conn.s.execute(query1);
-                conn.s.execute(query2);
-                conn.s.execute(query3);
+                for (String sql : new String[]{"update bank set pin = ? where pin = ?", "update login set pin = ? where pin = ?", "update signupthree set pin = ? where pin = ?"}) {
+                    PreparedStatement ps = conn.c.prepareStatement(sql);
+                    ps.setString(1, rpin); ps.setString(2, pinnumber); ps.executeUpdate();
+                }
                 
                 JOptionPane.showMessageDialog(null, "PIN changed successfully");
                 

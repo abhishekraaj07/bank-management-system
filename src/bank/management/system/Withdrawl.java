@@ -5,7 +5,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.sql.ResultSet;
+import java.sql.*;
 
 public class Withdrawl extends JFrame implements ActionListener {
 
@@ -64,7 +64,7 @@ public class Withdrawl extends JFrame implements ActionListener {
                 try {
                     Conn conn = new Conn();
                     // Check current balance
-                    ResultSet rs = conn.s.executeQuery("select * from bank where pin = '" + pinnumber + "'");
+                    PreparedStatement psQ = conn.c.prepareStatement("select * from bank where pin = ?"); psQ.setString(1, pinnumber); ResultSet rs = psQ.executeQuery();
                     int balance = 0;
                     while (rs.next()) {
                         if (rs.getString("type").equals("Deposit")) {
@@ -81,8 +81,8 @@ public class Withdrawl extends JFrame implements ActionListener {
                     }
 
                     // Insert the withdrawal transaction into the database
-                    String query = "insert into bank values ('" + pinnumber + "', '" + formattedDate + "', 'Withdrawl', '" + number + "')";
-                    conn.s.executeUpdate(query);
+                    PreparedStatement ps = conn.c.prepareStatement("insert into bank values (?, ?, ?, ?)");
+                    ps.setString(1, pinnumber); ps.setString(2, formattedDate); ps.setString(3, "Withdrawl"); ps.setString(4, number); ps.executeUpdate();
                     JOptionPane.showMessageDialog(null, "Rs " + number + " Withdrawn Successfully");
 
                     // Close the current window and open the Transactions window

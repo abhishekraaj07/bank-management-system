@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
+import java.security.SecureRandom;
 
 public class SignupThree extends JFrame implements ActionListener {
 
@@ -169,10 +170,9 @@ public class SignupThree extends JFrame implements ActionListener {
                 accountType = "Recuring Deposit Account";
             }
 
-            Random random = new Random();
+            SecureRandom random = new SecureRandom();
             String cardnumber = "" + Math.abs((random.nextLong() % 90000000L) + 504093600000000L);
-
-            String pinnumber = "" + Math.abs((random.nextLong() % 9000L) + 1000L);
+            String pinnumber = "" + (1000 + random.nextInt(9000));
 
             String facility = "";
             if (c1.isSelected()) {
@@ -200,10 +200,10 @@ public class SignupThree extends JFrame implements ActionListener {
                     return;
                 } else {
                     Conn conn = new Conn();
-                    String query1 = "insert into signupthree values('" + formno + "','" + accountType + "','" + cardnumber + "','" + pinnumber + "','" + facility + "')";
-                    conn.s.executeUpdate(query1);
-                    String query2 = "insert into login values('" + formno + "','" + cardnumber + "','" + pinnumber + "')";
-                    conn.s.executeUpdate(query2);
+                    java.sql.PreparedStatement ps1 = conn.c.prepareStatement("insert into signupthree values (?, ?, ?, ?, ?)");
+                    ps1.setString(1, formno); ps1.setString(2, accountType); ps1.setString(3, cardnumber); ps1.setString(4, pinnumber); ps1.setString(5, facility); ps1.executeUpdate();
+                    java.sql.PreparedStatement ps2 = conn.c.prepareStatement("insert into login values (?, ?, ?)");
+                    ps2.setString(1, formno); ps2.setString(2, cardnumber); ps2.setString(3, pinnumber); ps2.executeUpdate();
                     
                     JOptionPane.showMessageDialog(null, "Card Number: " + cardnumber + "\nPIN :" + pinnumber);
                     
