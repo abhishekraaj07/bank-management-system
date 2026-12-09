@@ -13,8 +13,7 @@ public class Conn {
             boolean connected = false;
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                c = DriverManager.getConnection("jdbc:mysql://localhost:3306/bankmanagementsystem", "root", "root");
-                s = c.createStatement();
+                                s = c.createStatement();
                 connected = true;
                 System.out.println("Connected to MySQL Database.");
             } catch (Exception mysqlEx) {
@@ -68,10 +67,18 @@ public class Conn {
             // Insert a default test user if login table is empty
             ResultSet rs = s.executeQuery("SELECT count(*) FROM login");
             if (rs.next() && rs.getInt(1) == 0) {
-                s.executeUpdate("INSERT INTO login VALUES ('1001', '5040936012345678', '1234')");
-                s.executeUpdate("INSERT INTO signupthree VALUES ('1001', 'Saving Account', '5040936012345678', '1234', 'ATM Card, Internet Banking')");
-                s.executeUpdate("INSERT INTO bank VALUES ('1234', '2026-10-12', 'Deposit', '10000')");
-                System.out.println("Default Demo Account Created: Card = 5040936012345678, PIN = 1234 (Balance: Rs 10,000)");
+                String demoCard = System.getenv("BANK_DEMO_CARD");
+                String demoPin = System.getenv("BANK_DEMO_PIN");
+                if (demoCard != null && !demoCard.isBlank() && demoPin != null && !demoPin.isBlank()) {
+                    try (PreparedStatement ps1 = c.prepareStatement("INSERT INTO login VALUES (?, ?, ?)");
+                         PreparedStatement ps2 = c.prepareStatement("INSERT INTO signupthree VALUES (?, ?, ?, ?, ?)");
+                         PreparedStatement ps3 = c.prepareStatement("INSERT INTO bank VALUES (?, ?, ?, ?)")) {
+                        ps1.setString(1, "1001"); ps1.setString(2, demoCard); ps1.setString(3, demoPin); ps1.executeUpdate();
+                        ps2.setString(1, "1001"); ps2.setString(2, "Saving Account"); ps2.setString(3, demoCard); ps2.setString(4, demoPin); ps2.setString(5, "ATM Card, Internet Banking"); ps2.executeUpdate();
+                        ps3.setString(1, demoPin); ps3.setString(2, "2026-10-12"); ps3.setString(3, "Deposit"); ps3.setString(4, "10000"); ps3.executeUpdate();
+                        System.out.println("Demo account created from BANK_DEMO_CARD/BANK_DEMO_PIN environment variables.");
+                    }
+                }
             }
         } catch (Exception ex) {
             System.out.println("Table initialization error: " + ex.getMessage());
